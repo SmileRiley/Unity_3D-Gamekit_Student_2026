@@ -4,6 +4,7 @@ using FMOD.Studio;
 using FMODUnity;
 using NUnit.Framework;
 using System.Collections;
+using System.Collections.Generic;
 using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 public enum MusicEventType
@@ -34,6 +35,9 @@ public class AudioManager : MonoBehaviour
     private EventInstance combatInstance;
 
     private Coroutine combatCoroutine;
+    
+    Dictionary<string, VCA> vcaDictionary = new Dictionary<string, VCA>();
+    private VCA vcaVariable;
 
     void Awake()
     {
@@ -52,6 +56,14 @@ public class AudioManager : MonoBehaviour
     void Start()
     {
         eventInstance = RuntimeManager.CreateInstance(eventReference);
+        eventInstance.getDescription(out EventDescription eventDescription);
+        eventDescription.getPath(out string eventPath);
+        Debug.Log(eventPath);
+        Debug.Log(eventReference.Path);
+        
+        vcaVariable = RuntimeManager.GetVCA("vca:/Music");
+        vcaDictionary.Add("Master", vcaVariable);
+        
     }
 
     // Update is called once per frame
@@ -61,6 +73,7 @@ public class AudioManager : MonoBehaviour
 
     public void Combat()
     {
+        
         if (inCombat == false)
         {
             inCombat = true;
@@ -74,6 +87,17 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    public void MyPublicMethod()
+    {
+        if (vcaDictionary.ContainsKey("Master"))
+        {
+            vcaDictionary["Master"].setVolume(1);
+            vcaDictionary["Master"].getVolume(out float volume);
+            vcaDictionary.Remove("Master");
+        }
+        
+    }
+    
     public void PlaySound(string soundName)
     {
         Debug.Log("Playing sound: " + soundName);
@@ -88,7 +112,7 @@ public class AudioManager : MonoBehaviour
 
     private IEnumerator CombatCoroutine()
     {
-        yield return new WaitForSeconds(1);
+        yield return new WaitForSeconds(2);
         combatInstance.stop(STOP_MODE.ALLOWFADEOUT);
         inCombat = false;
     }
